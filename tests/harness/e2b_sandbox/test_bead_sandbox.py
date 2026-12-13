@@ -25,10 +25,11 @@ async def test_requires_bead_key(monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_default_client_uses_bead_options(fake_e2b: FakeE2B, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv('BEAD_API_KEY', 'test-bead-key')
 
-    def client(**options: str) -> object:
+    def client(**options: object) -> object:
         assert options == {
             'api_key': 'test-bead-key',
             'domain': 'bead.run',
+            'debug': False,
             'api_url': 'https://api.bead.run',
         }
         return fake_e2b.client('bead')
@@ -38,6 +39,13 @@ async def test_default_client_uses_bead_options(fake_e2b: FakeE2B, monkeypatch: 
     await backend.get_sandbox()
     assert backend.ref is not None and backend.ref.provider == 'bead'
     await BeadSandbox().destroy(backend.ref)
+
+
+async def test_rejects_a_global_e2b_guest_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv('BEAD_API_KEY', 'test-bead-key')
+    monkeypatch.setenv('E2B_SANDBOX_URL', 'https://example.com')
+    with pytest.raises(ValueError, match='Unset E2B_SANDBOX_URL'):
+        await BeadSandboxBackend().get_sandbox()
 
 
 @pytest.mark.skipif(os.name != 'posix', reason='needs a POSIX host')

@@ -26,7 +26,9 @@ def _bead_client() -> e2b.E2B:
     api_key = os.environ.get('BEAD_API_KEY')
     if not api_key or not api_key.strip():
         raise ValueError('BEAD_API_KEY must be set to use BeadSandbox, or pass a configured e2b.E2B as client.')
-    return e2b.E2B(api_key=api_key, domain=BEAD_DOMAIN, api_url=BEAD_API_URL)
+    if os.environ.get('E2B_SANDBOX_URL'):
+        raise ValueError('Unset E2B_SANDBOX_URL before connecting to bead.')
+    return e2b.E2B(api_key=api_key, domain=BEAD_DOMAIN, api_url=BEAD_API_URL, debug=False)
 
 
 class BeadSandboxBackend(E2BSandboxBackend):
